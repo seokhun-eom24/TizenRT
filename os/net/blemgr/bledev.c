@@ -940,7 +940,7 @@ int bledev_handle(struct bledev *dev, lwnl_req cmd, void *data, uint32_t data_le
 		}
 		uint8_t param_type = *(uint8_t *)param.param[0];
 		uint16_t cid = *(uint8_t *)param.param[1];
-		uint16_t *value = (uint8_t *)param.param[2];
+		uint16_t *value = (uint16_t *)param.param[2];
 		TRBLE_DRV_CALL(ret, dev, coc_get_param, (dev, param_type, cid, value));
 	}
 	break;
