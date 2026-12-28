@@ -32,10 +32,11 @@
 namespace aifw {
 
 AIModel::AIModel(void) :
+	mBuffer(nullptr), mInvokeInput(NULL), mInvokeOutput(NULL),
 #ifdef CONFIG_AIFW_MULTI_INOUT_SUPPORT
 	mInvokeResult(NULL), mInputSizeList(NULL), mOutputSizeList(NULL), mInputSetCount(0), mOutputSetCount(0),
 #endif
-	mInvokeInput(NULL), mInvokeOutput(NULL), mParsedData(NULL), mPostProcessedData(NULL), mDataProcessor(nullptr), mBuffer(nullptr)
+	mParsedData(NULL), mPostProcessedData(NULL), mDataProcessor(nullptr)
 {
 	memset(&mModelAttribute, '\0', sizeof(AIModelAttribute));
 #ifdef CONFIG_AIFW_USE_ONERT_MICRO
