@@ -2711,8 +2711,9 @@ static void ndp120_signal_mb(struct ndp120_dev_s *dev)
 	}
 }
 
-int ndp120_irq_handler_work(struct ndp120_dev_s *dev)
+static void ndp120_irq_handler_work(void *arg)
 {
+	struct ndp120_dev_s *dev = arg;
 
 	/* Note that currently this is only used to detect keyword match,
 	 * but later will be expanded to AI related notifications */
@@ -2847,7 +2848,6 @@ int ndp120_irq_handler_work(struct ndp120_dev_s *dev)
 errout_with_irq:
 	/* re-enable interrupts as we have finished the interrupt related work */
 	dev->lower->irq_enable(true);
-	return ret;
 }
 
 int ndp120_irq_handler(struct ndp120_dev_s *dev)
