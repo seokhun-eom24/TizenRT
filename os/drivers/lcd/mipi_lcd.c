@@ -897,7 +897,7 @@ FAR struct lcd_dev_s *mipi_lcdinitialize(FAR struct mipi_dsi_device *dsi, struct
 	priv->dev.getplaneinfo = lcd_getplaneinfo;
 	priv->dev.getvideoinfo = lcd_getvideoinfo;
 	priv->dev.getlcdinfo = lcd_getlcdinfo;
-	priv->dev.getpower = (struct mipi_lcd_dev_s *)lcd_getpower;
+	priv->dev.getpower = lcd_getpower;
 	priv->dev.setpower = lcd_setpower;
 	priv->dev.getcontrast = lcd_getcontrast;
 	priv->dev.setcontrast = lcd_setcontrast;
