@@ -342,7 +342,7 @@ static struct power_path_template_s *power_find_best_match(const char *relpath, 
 	size_t relpath_len = strlen(relpath);
 
 	/* Iterate through all templates at the current level */
-	for (struct power_path_template_s *current = templates; current && current->name; current++) {
+	for (const struct power_path_template_s *current = templates; current && current->name; current++) {
 		FAR const struct power_path_template_s *candidate = NULL;
 		size_t domain_len;
 
