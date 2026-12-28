@@ -281,12 +281,12 @@ int read_response(struct mipi_lcd_dev_s *priv, lcm_setting_table_t command, u8 *
 	}
 	return transfer_status;
 }
-int send_init_cmd(struct mipi_lcd_dev_s *priv, lcm_setting_table_t *table)
+int send_init_cmd(struct mipi_lcd_dev_s *priv, const lcm_setting_table_t *table)
 {
 	u8 send_cmd_idx_s = 0;
 	u32 payload_len;
 	u8 cmd;
-	u8 *cmd_addr;
+	const u8 *cmd_addr;
 	int transfer_status = 0;
 	struct mipi_dsi_msg msg;
 	while (1) {
