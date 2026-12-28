@@ -295,7 +295,6 @@ void sliding_frame_test(int xres, int yres)
 	int step_size = 4;
 	struct lcddev_area_s area;
 	uint16_t red = RGB565(31, 0, 0);   // red
-	uint16_t green = RGB565(0, 63, 0); // green
 	uint16_t blue = RGB565(0, 0, 31);  // blue
 	snprintf(port, sizeof(port) / sizeof(port[0]), LCD_DEV_PATH, LCD_DEV_PORT);
 	fd = open(port, O_RDWR | O_SYNC, 0666);
