@@ -128,7 +128,6 @@ static void i2s_release_tx_page(uint8_t i2s_index)
 int i2s_dma_tx_done(uint8_t page_num)
 {
 	(void)page_num;
-	int cnt = 0;
 	for (int i = 0; i < sp_tx_info.tx_page_num; i++) {
 		pTX_BLOCK ptx_block = &(sp_tx_info.tx_block[i]);
 		if (ptx_block->tx_gdma_own) {
