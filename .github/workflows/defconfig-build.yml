@@ -20,7 +20,7 @@ name: Build Test
 
 on:
   push:
-    branches: [master]
+    branches: [nuttx-12.13.0-migration]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
@@ -29,8 +29,8 @@ permissions:
   contents: read
 
 env:
-  BOARDS: "qemu rtl8721csm bk7239n rtl8730e"
-  DEFAULT_DOCKER_VERSION: "1.5.8"
+  BOARDS: "lm3s6965-ek mps2-an500 mps2-an521 qemu-armv7a qemu-armv7r rv-virt esp32c6-devkitc"
+  DEFAULT_DOCKER_VERSION: "2.0.1"
 
 concurrency:
   group: defconfig-build-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
@@ -78,11 +78,14 @@ jobs:
                       if not match:
                           raise ValueError(f"Invalid CONFIG_DOCKER_VERSION: {config}")
                       version = match.group(1)
+                  # ARM builds only need the base image.
+                  if version == "2.0.1-qemu":
+                      version = "2.0.1"
                   entries.append({
                       "config": config,
                       "id": config.replace("/", "--"),
                       "image": f"tizenrt/tizenrt:{version}",
-                      "binary": "tinyara" if board == "qemu" else "tinyara.axf",
+                      "binary": "tinyara.merged.bin" if board == "esp32c6-devkitc" else "tinyara",
                   })
 
           if len(entries) > 256:
@@ -114,7 +117,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Configure and build binry
+      - name: Configure and build binary
         id: compile
         timeout-minutes: 25
         shell: bash
@@ -132,15 +135,24 @@ jobs:
           printf '%s\n' "$config" > "$output/configuration.txt"
           printf '%s\n' "$image" > "$output/image.txt"
           cp "$root/build/configs/$config/defconfig" "$output/requested.config"
-          docker pull --platform linux/amd64 "$image" 2>&1 | tee "$output/image-pull.log"
+          compiler=arm-none-eabi-gcc
+          if [[ "$image" == tizenrt/tizenrt:2.0.1-qemu-riscv ]]; then
+              compiler=riscv32-esp-elf-gcc
+              docker build --platform linux/amd64 -t "$image" \
+                  tools/docker/riscv 2>&1 | tee "$output/image-build.log"
+          else
+              docker pull --platform linux/amd64 "$image" 2>&1 | tee "$output/image-pull.log"
+          fi
           docker image inspect "$image" > "$output/image-inspect.json"
           image_id="$(docker image inspect --format '{{.Id}}' "$image")"
 
           # Keep the normal dbuild.sh mount for vendor packaging scripts.
           docker run --name "$BUILD_CONTAINER" --pull=never --platform linux/amd64 \
+              -e HTTP_PROXY= -e HTTPS_PROXY= -e NO_PROXY= \
+              -e http_proxy= -e https_proxy= -e no_proxy= \
               -v "$root:/root/tizenrt" -w /root/tizenrt/os "$image_id" \
               bash -eo pipefail -c '
-                  arm-none-eabi-gcc --version
+                  "$3" --version
                   make --version
                   cd tools
                   ./configure.sh "$1"
@@ -148,7 +160,7 @@ jobs:
                   # Keep compilation, linking and packaging in their serial order.
                   make
                   test -s "../build/output/bin/$2"
-              ' -- "$config" "$binary" </dev/null 2>&1 | tee "$output/build.log"
+              ' -- "$config" "$binary" "$compiler" </dev/null 2>&1 | tee "$output/build.log"
       - name: Collect build evidence
         if: always()
         env:
