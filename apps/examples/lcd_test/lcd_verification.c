@@ -244,7 +244,6 @@ static void draw_line(int x0, int y0, int x1, int y1, uint16_t color, uint8_t *f
 void line_draw_test(int xres, int yres)
 {
 	int fd = 0;
-	int width = xres;
 	int height = yres;
 	char port[20] = {'\0'};
 	struct lcddev_area_s area;
