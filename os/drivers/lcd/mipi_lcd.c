@@ -384,7 +384,7 @@ static int lcd_putarea(FAR struct lcd_dev_s *dev, fb_coord_t row_start, fb_coord
 	col_start += 1;
 	col_end += 1;
 #if defined(CONFIG_LCD_SW_ROTATION)
-	lcd_rotate_buffer((const short int *)buffer, lcd_buffer[lcd_buffer_index]);
+	lcd_rotate_buffer((const short int *)buffer, (short int *)lcd_buffer[lcd_buffer_index]);
 	priv->config->lcd_put_area((u8 *)lcd_buffer[lcd_buffer_index], row_start, col_start, row_end, col_end);
 	lcd_buffer_index = (1 - lcd_buffer_index);
 #else
