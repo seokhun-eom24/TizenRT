@@ -93,7 +93,6 @@ static void _pm_suspend(char *name)
 static void _pm_resume(char *name)
 {
 	pm_domain_arg_t domain_arg;
-	int domain_id;
 	int fd = open(PM_DRVPATH, O_WRONLY);
 	if (fd < 0) {
 		printf("Fail to open pm(errno %d)", get_errno());
@@ -105,9 +104,8 @@ static void _pm_resume(char *name)
 		close(fd);
 		return;
 	}
-	domain_id = domain_arg.domain_id;
 
-	if(ioctl(fd, PMIOC_RESUME, domain_id) < 0) {
+	if(ioctl(fd, PMIOC_RESUME, (unsigned long)domain_arg.domain_id) < 0) {
 		printf("Fail to resume(errno %d)\n", get_errno());
 	}
 	close(fd);
