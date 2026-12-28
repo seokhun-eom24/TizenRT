@@ -76,6 +76,9 @@
 #include <arch/board/board.h>
 #include "gpio_api.h"
 #include "timer_api.h"
+#ifdef CONFIG_I2C
+#include <tinyara/i2c.h>
+#endif
 #include "ameba_i2c.h"
 #include "ameba_spi.h"
 #ifdef CONFIG_FLASH_PARTITION
