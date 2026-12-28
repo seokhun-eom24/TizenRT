@@ -2009,7 +2009,7 @@ static void amebasmart_i2s_suspend(uint16_t port)
 
 static void amebasmart_i2s_resume(uint16_t port)
 {
-	struct amebasmart_i2s_config_s *hw_config_s;
+	const struct amebasmart_i2s_config_s *hw_config_s;
 	struct amebasmart_i2s_s *priv = g_i2sdevice[port];	/* The I2S structure should exist after system wakeup */
 	int ret;
 
