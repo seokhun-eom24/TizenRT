@@ -52,10 +52,11 @@ AIModel::AIModel(void) :
 }
 
 AIModel::AIModel(std::shared_ptr<AIProcessHandler> dataProcessor) :
+	mBuffer(nullptr), mInvokeInput(NULL), mInvokeOutput(NULL),
 #ifdef CONFIG_AIFW_MULTI_INOUT_SUPPORT
 	mInvokeResult(NULL), mInputSizeList(NULL), mOutputSizeList(NULL), mInputSetCount(0), mOutputSetCount(0),
 #endif
-	mInvokeInput(NULL), mInvokeOutput(NULL), mParsedData(NULL), mPostProcessedData(NULL), mDataProcessor(dataProcessor), mBuffer(nullptr)
+	mParsedData(NULL), mPostProcessedData(NULL), mDataProcessor(dataProcessor)
 {
 	memset(&mModelAttribute, '\0', sizeof(AIModelAttribute));
 #ifdef CONFIG_AIFW_USE_ONERT_MICRO
