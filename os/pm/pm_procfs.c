@@ -165,7 +165,7 @@ static bool power_read_domain_snapshot(FAR const char *domain_name, FAR char *na
 
 static const struct power_path_template_s g_power_domain_dynamic_path_list[] = {
 	{
-		.name       = "info",      /* "/proc/power/domains/* /info" */
+		.name       = "info",      /* "/proc/power/domains/<domain>/info" */
 		.dtype      = DTYPE_FILE,
 		.read       = power_read_dynamic_domain_info,
 		.readdir    = NULL,
