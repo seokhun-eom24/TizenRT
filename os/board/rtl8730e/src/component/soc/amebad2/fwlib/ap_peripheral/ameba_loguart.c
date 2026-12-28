@@ -19,7 +19,7 @@
 #include "ameba_soc.h"
 #include <tinyara/spinlock.h>
 
-extern volatile spinlock_t g_loguart_ier_lock;
+extern spinlock_t g_loguart_ier_lock;
 
 static LOG_UART_PORT LOG_UART_IDX_FLAG[] = {
 	{1, LOGUART_BIT_TP2F_NOT_FULL, LOGUART_BIT_TP2F_EMPTY, 52125, UART_LOG_IRQ},	/* CM0 IDX NOT_FULL EMPTY TX_TIMEOUT IRQ*/
