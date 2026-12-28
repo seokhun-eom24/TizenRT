@@ -400,7 +400,7 @@ static const struct power_path_template_s *power_find_best_match(const char *rel
 			/* If this level is highest, set nentries. */
 			proc_dir->nentries = 0;
 
-			for (struct power_path_template_s *current = best_match->children; current && current->name; current++) {
+			for (const struct power_path_template_s *current = best_match->children; current && current->name; current++) {
 				const char *wildcard = strstr(current->name, "*");
 				if (wildcard) {
 					proc_dir->nentries += g_pmglobals.ndomains;
