@@ -115,7 +115,6 @@ static int pm_suspend_resume_test(void)
 {
 	printf("pm supend resume repeat test start\n");
 	pm_domain_arg_t domain_arg;
-	int domain_id;
 	int test_count = 0;
 	int fd = open(PM_DRVPATH, O_WRONLY);
 	if (fd < 0) {
@@ -129,7 +128,6 @@ static int pm_suspend_resume_test(void)
 		close(fd);
 		return -1;
 	}
-	domain_id = domain_arg.domain_id;
 
 	int count = 0;
 	while (is_running) {
