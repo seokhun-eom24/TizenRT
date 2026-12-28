@@ -492,7 +492,7 @@ int lcddev_register(struct lcd_dev_s *dev)
 	}
 
 	if (lcd_info->dev->getplaneinfo) {
-		lcd_info->dev->getplaneinfo(lcd_info->dev, 0, &lcd_info->planeinfo);	//plane no is taken 0 here
+		lcd_info->dev->getplaneinfo(lcd_info->dev, 0, &lcd_info->planeinfo[0]);	//plane no is taken 0 here
 		snprintf(devname, 16, "/dev/lcd0");
 		ret = register_driver(devname, &g_lcddev_fops, 0666, lcd_info);
 		if (ret == OK) {
