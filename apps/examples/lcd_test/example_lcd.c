@@ -541,7 +541,7 @@ cleanup:
 	return power == ERROR ? ERROR : OK;
 }
 
-static void frame_change_test(void)
+static int frame_change_test(int argc, char **argv)
 {
 	int fd = 0;
 	int ret;
@@ -553,12 +553,12 @@ static void frame_change_test(void)
 	fd = open(port, O_RDWR | O_SYNC, 0666);
 	if (fd < 0) {
 		printf("ERROR: STRESS TEST, Failed to open lcd port : %s error:%d\n", port, get_errno());
-		return;
+		return ERROR;
 	}
 	if (ioctl(fd, LCDDEVIO_GETVIDEOINFO, (unsigned long)(uintptr_t)&vinfo) < 0) {
 		printf("Fail to call LCD GETVIDEOINFO(errno %d)", get_errno());
 		close(fd);
-		return;
+		return ERROR;
 	}
 	xres = vinfo.xres;
 	yres = vinfo.yres;
@@ -566,14 +566,14 @@ static void frame_change_test(void)
 	if (ret != OK) {
 		printf("ERROR: prepare_frame_buffer failed\n");
 		close(fd);
-		return;
+		return ERROR;
 	}
 	ret = prepare_frame_buffer(&area_blue, BLUE, xres, yres);
 	if (ret != OK) {
 		printf("ERROR: prepare_frame_buffer failed\n");
 		close(fd);
 		release_frame_buffer(&area_red);
-		return;
+		return ERROR;
 	}
 
 	bool is_red = true;
@@ -581,12 +581,14 @@ static void frame_change_test(void)
 		if (is_red) {
 			if (ioctl(fd, LCDDEVIO_PUTAREA, (unsigned long)(uintptr_t)&area_red) < 0) {
 				printf("ERROR: PUTAREA ioctl failed, errno: %d\n", get_errno());
+				ret = ERROR;
 				goto cleanup;
 			}
 			is_red = false;
 		} else {
 			if (ioctl(fd, LCDDEVIO_PUTAREA, (unsigned long)(uintptr_t)&area_blue) < 0) {
 				printf("ERROR: PUTAREA ioctl failed, errno: %d\n", get_errno());
+				ret = ERROR;
 				goto cleanup;
 			}
 			is_red = true;
@@ -597,6 +599,7 @@ cleanup:
 	close(fd);
 	release_frame_buffer(&area_red);
 	release_frame_buffer(&area_blue);
+	return ret;
 }
 
 static int lcd_get_info(void)
