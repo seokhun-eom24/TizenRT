@@ -1158,7 +1158,7 @@ FAR struct audio_lowerhalf_s *ndp120_lowerhalf_initialize(FAR struct spi_dev_s *
 	DEBUGASSERT(ret == OK);
 #endif
 
-	priv->lower->attach(ndp120_interrupt_dispatch, priv);
+	priv->lower->attach(ndp120_interrupt_dispatch, (FAR char *)priv);
 	return &priv->dev;
 }
 
