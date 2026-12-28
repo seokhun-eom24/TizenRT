@@ -327,12 +327,12 @@ static void power_read_state(FAR struct power_file_s *priv, void (*readprint)(co
  *
  ****************************************************************************/
 
-static struct power_path_template_s *power_find_best_match(const char *relpath, const struct power_path_template_s *templates, struct power_path_priv_s *path_priv, struct procfs_dir_priv_s *proc_dir)
+static const struct power_path_template_s *power_find_best_match(const char *relpath, const struct power_path_template_s *templates, struct power_path_priv_s *path_priv, struct procfs_dir_priv_s *proc_dir)
 {
 	char domain_name[CONFIG_PM_DOMAIN_NAME_SIZE];
-	struct power_path_template_s *best_match = NULL;
+	const struct power_path_template_s *best_match = NULL;
 	const struct power_path_template_s *curr_level_candidate = NULL;
-	struct power_path_template_s *child_matched_candidate = NULL;
+	const struct power_path_template_s *child_matched_candidate = NULL;
 
 	/* Validate input parameters */
 	if (!relpath || !templates || !path_priv) {
