@@ -486,7 +486,7 @@ static int lcd_getplaneinfo(FAR struct lcd_dev_s *dev, unsigned int planeno, FAR
 		return -EINVAL;
 	}
 	pinfo->putrun = lcd_putrun;	/* Put a run into LCD memory */
-	pinfo->putarea = (struct lcd_planeinfo_s *)&lcd_putarea;	/* Put an area into LCD */
+	pinfo->putarea = lcd_putarea;	/* Put an area into LCD */
 #ifndef CONFIG_LCD_NOGETRUN
 	pinfo->getrun = (struct lcd_planeinfo_s *)&lcd_getrun;	/* Get a run from LCD memory */
 #endif
