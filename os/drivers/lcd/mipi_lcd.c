@@ -60,7 +60,7 @@ typedef enum lcd_mode_e lcd_mode_t;
 #define NUM_OF_LCD_BUFFER	2
 static uint8_t *lcd_buffer[NUM_OF_LCD_BUFFER] = { NULL, NULL };	//Two lcd buffers to avoid screen tearing
 static int lcd_buffer_index = 0;
-static void lcd_rotate_buffer(short int* src, short int* dst)
+static void lcd_rotate_buffer(const short int* src, short int* dst)
 {
 	int row;
 	int col;
@@ -69,7 +69,7 @@ static void lcd_rotate_buffer(short int* src, short int* dst)
 	short int val1;
 	short int val2;
 	short int val3;
-	short int *psrc;
+	const short int *psrc;
 	short int *pdst;
 
 #if defined(CONFIG_LCD_LANDSCAPE)
@@ -384,7 +384,7 @@ static int lcd_putarea(FAR struct lcd_dev_s *dev, fb_coord_t row_start, fb_coord
 	col_start += 1;
 	col_end += 1;
 #if defined(CONFIG_LCD_SW_ROTATION)
-	lcd_rotate_buffer((uint8_t *)buffer, lcd_buffer[lcd_buffer_index]);
+	lcd_rotate_buffer((const short int *)buffer, lcd_buffer[lcd_buffer_index]);
 	priv->config->lcd_put_area((u8 *)lcd_buffer[lcd_buffer_index], row_start, col_start, row_end, col_end);
 	lcd_buffer_index = (1 - lcd_buffer_index);
 #else
