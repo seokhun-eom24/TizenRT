@@ -512,7 +512,7 @@ bool is_valid_stress_test_arg(char *arg)
 	return true;
 }
 
-static void power_cycle_test(void)
+static int power_cycle_test(int argc, char **argv)
 {
 	int fd = 0;
 	char port[20] = { '\0' };
@@ -521,11 +521,12 @@ static void power_cycle_test(void)
 	fd = open(port, O_RDWR | O_SYNC, 0666);
 	if (fd < 0) {
 		printf("ERROR: Failed to open lcd port : %s error:%d\n", port, get_errno());
-		return;
+		return ERROR;
 	}
 	while (!g_terminate) {
 		if (ioctl(fd, LCDDEVIO_SETPOWER, power) < 0) {
 			printf("Fail to call LCD SETPOWER(errno %d)", get_errno());
+			power = ERROR;
 			goto cleanup;
 		}
 		if (power == 100) {
@@ -537,6 +538,7 @@ static void power_cycle_test(void)
 	}
 cleanup:
 	close(fd);
+	return power == ERROR ? ERROR : OK;
 }
 
 static void frame_change_test(void)
