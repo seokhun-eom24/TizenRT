@@ -522,7 +522,7 @@ static void generate_stub(int nparms)
 		} else if (strcmp(get_parm(RETTYPE_INDEX), "int") == 0) {
 			fprintf(stream, "  return -1;\n");
 		} else {
-			fprintf(stream, "  return NULL;\n");
+			fprintf(stream, "  return 0;\n");
 		}
 		fprintf(stream, "#endif\n");
 		fprintf(stream, "}\n");
