@@ -95,7 +95,7 @@ static void rtl8730e_ndp120_irq_handler(uint32_t id, gpio_irq_event event)
 	gpio_irq_disable(&g_ndp120info.data_ready);
 
 	if (g_ndp120info.handler != NULL) {
-		g_ndp120info.handler(id);
+		g_ndp120info.handler((void *)(uintptr_t)id);
 	} else {
 		gpio_irq_enable(&g_ndp120info.data_ready);
 	}
