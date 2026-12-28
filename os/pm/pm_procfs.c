@@ -183,7 +183,7 @@ static const struct power_path_template_s g_power_domains_path_list[] = {
 		.children   = NULL
 	},
 	{
-		.name       = "*",        /* "/proc/power/domains/*" */
+		.name       = "*",        /* "/proc/power/domains/<domain>" */
 		.dtype      = DTYPE_DIRECTORY,
 		.read       = NULL,
 		.readdir    = power_readdir_common,
