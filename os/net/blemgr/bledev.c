@@ -448,14 +448,14 @@ int bledev_handle(struct bledev *dev, lwnl_req cmd, void *data, uint32_t data_le
 	break;
 	case LWNL_REQ_BLE_GET_READ_WRITE_PENDING_CNT:
 	{
-		trble_operation_handle *handle = NULL;
+		trble_conn_handle *handle = NULL;
 		uint8_t *count = NULL;
 
 		lwnl_msg_params param = { 0, };
 		if (_copy_lwnl_msg_params(&param, data, data_len, 2, 0) != 0) {
 			return TRBLE_INVALID_ARGS;
 		}
-		handle = (trble_operation_handle *)param.param[0];
+		handle = (trble_conn_handle *)param.param[0];
 		count = (uint8_t *)param.param[1];
 
 		TRBLE_DRV_CALL(ret, dev, get_write_read_queue_cnt, (dev, handle, count));
