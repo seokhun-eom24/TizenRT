@@ -667,7 +667,6 @@ static void stress_test(int num)
 
 int power_test(int power)
 {
-	int count = 0;
 	int fd = 0;
 	char port[20] = { '\0' };
 	snprintf(port, sizeof(port) / sizeof(port[0]), LCD_DEV_PATH, LCD_DEV_PORT);
