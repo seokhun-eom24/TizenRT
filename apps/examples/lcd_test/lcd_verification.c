@@ -29,7 +29,6 @@
 #define LCD_DEV_PATH "/dev/lcd%d"
 #define LCD_DEV_PORT 0
 #define SIZE 40
-static int xres;
 static int yres;
 // RGB565 helper macro
 #define RGB565(r, g, b) (((r & 0x1F) << 11) | ((g & 0x3F) << 5) | (b & 0x1F))
