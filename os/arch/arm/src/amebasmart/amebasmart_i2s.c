@@ -569,7 +569,6 @@ static int i2s_tx_worker_thread(int argc, FAR char *argv[])
 static void i2s_tx_schedule(struct amebasmart_i2s_s *priv, int result)
 {
 	struct amebasmart_buffer_s *bfcontainer;
-	int ret;
 
 	/* Upon entry, the transfer(s) that just completed are the ones in the
 	 * priv->tx.act queue.  NOTE: In certain conditions, this function may
