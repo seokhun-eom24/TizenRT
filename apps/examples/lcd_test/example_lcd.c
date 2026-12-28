@@ -701,7 +701,6 @@ static int lcd_verification_test(void)
 	}
 	xres = vinfo.xres;
 	yres = vinfo.yres;
-	uint16_t green = RGB565(0, 63, 0); // green
 	uint16_t blue = RGB565(0, 0, 31);  // blue
 	printf("Sliding frame test\n");
 	sliding_frame_test(xres, yres);
