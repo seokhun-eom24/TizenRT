@@ -72,7 +72,6 @@ static int pm_sleep_test(void *args)
 static void _pm_suspend(char *name)
 {
 	pm_domain_arg_t domain_arg;
-	int domain_id;
 	int fd = open(PM_DRVPATH, O_WRONLY);
 	if (fd < 0) {
 		printf("Fail to open pm(errno %d)", get_errno());
@@ -84,9 +83,8 @@ static void _pm_suspend(char *name)
 		close(fd);
 		return;
 	}
-	domain_id = domain_arg.domain_id;
 
-	if(ioctl(fd, PMIOC_SUSPEND, domain_id) < 0) {
+	if(ioctl(fd, PMIOC_SUSPEND, (unsigned long)domain_arg.domain_id) < 0) {
 		printf("Fail to suspend(errno %d)\n", get_errno());
 	}
 	close(fd);
