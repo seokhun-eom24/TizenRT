@@ -356,10 +356,10 @@ static void release_frame_buffer(struct lcddev_area_s *area)
 	free(area->data);
 }
 
-static int prepare_frame_buffer(struct lcddev_area_s *area, uint16_t color, int xres, int yres)
+static int prepare_frame_buffer(struct lcddev_area_s *area, uint16_t color, int width, int yres)
 {
 	size_t len;
-	len = xres * yres * 2 + 1;
+	len = width * yres * 2 + 1;
 	uint8_t *lcd_data = (uint8_t *)malloc(len);
 	if (lcd_data == NULL) {
 		printf("malloc failed for lcd data : %d\n", len);
@@ -375,8 +375,8 @@ static int prepare_frame_buffer(struct lcddev_area_s *area, uint16_t color, int 
 	area->row_start = 0;
 	area->row_end = yres - 1;
 	area->col_start = 0;
-	area->col_end = xres - 1;
-	area->stride = 2 * xres;
+	area->col_end = width - 1;
+	area->stride = 2 * width;
 	area->data = lcd_data;
 
 	return OK;
