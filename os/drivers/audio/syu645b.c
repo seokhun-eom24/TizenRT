@@ -1180,6 +1180,7 @@ static int syu645b_set_basic_equalizer(FAR struct syu645b_dev_s *priv, bool set_
 	if (!priv->mute) {
 		syu645b_setvolume(priv);
 	}
+	return ret;
 }
 
 static int syu645b_set_equalizer(FAR struct syu645b_dev_s *priv, uint32_t preset)
