@@ -331,7 +331,7 @@ static struct power_path_template_s *power_find_best_match(const char *relpath, 
 {
 	char domain_name[CONFIG_PM_DOMAIN_NAME_SIZE];
 	struct power_path_template_s *best_match = NULL;
-	struct power_path_template_s *curr_level_candidate = NULL;
+	const struct power_path_template_s *curr_level_candidate = NULL;
 	struct power_path_template_s *child_matched_candidate = NULL;
 
 	/* Validate input parameters */
