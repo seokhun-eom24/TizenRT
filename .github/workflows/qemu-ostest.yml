@@ -1,0 +1,165 @@
+###########################################################################
+#
+# Copyright 2026 Samsung Electronics All Rights Reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+# either express or implied. See the License for the specific
+# language governing permissions and limitations under the License.
+#
+###########################################################################
+
+name: QEMU OSTest
+
+on:
+  push:
+    branches: [nuttx-12.13.0-migration]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qemu-ostest-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ostest:
+    name: Run OSTest on ${{ matrix.board }}/ostest
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [lm3s6965-ek, mps2-an500, mps2-an521, qemu-armv7a, qemu-armv7r, rv-virt, esp32c6-devkitc]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      BOARD: ${{ matrix.board }}
+      BINARY: ${{ matrix.board == 'esp32c6-devkitc' && 'tinyara.merged.bin' || 'tinyara' }}
+      EVIDENCE: tmp/qemu-ostest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build OSTest binary
+        id: compile
+        timeout-minutes: 35
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE"
+          git rev-parse HEAD > "$EVIDENCE/source-commit.txt"
+          cp "build/configs/$BOARD/ostest/defconfig" "$EVIDENCE/requested.config"
+          image=tizenrt/tizenrt:2.0.1
+          compiler=arm-none-eabi-gcc
+          if [[ "$BOARD" == rv-virt || "$BOARD" == esp32c6-devkitc ]]; then
+              image=tizenrt/tizenrt:2.0.1-qemu-riscv
+              compiler=riscv32-esp-elf-gcc
+              docker build --platform linux/amd64 -t "$image" tools/docker/riscv 2>&1 | tee "$EVIDENCE/image-build.log"
+          else
+              docker pull --platform linux/amd64 "$image"
+          fi
+          docker run --rm --pull=never --platform linux/amd64 \
+              -e HTTP_PROXY= -e HTTPS_PROXY= -e NO_PROXY= \
+              -e http_proxy= -e https_proxy= -e no_proxy= \
+              -v "$GITHUB_WORKSPACE:/root/tizenrt" -w /root/tizenrt/os/tools \
+              "$image" bash -eo pipefail -c '
+                  "$1" --version
+                  ./configure.sh "$2/ostest"
+                  cd ..
+                  make
+                  test -s "../build/output/bin/$3"
+              ' -- "$compiler" "$BOARD" "$BINARY" </dev/null 2>&1 | tee "$EVIDENCE/build.log"
+
+      - name: Prepare QEMU and pexpect
+        id: emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          case "$BOARD" in
+            qemu-armv7r|esp32c6-devkitc)
+              sudo apt-get install -y --no-install-recommends python3-pexpect
+              # Only the static emulator and its ROMs are needed on the runner.
+              docker build --target qemu-build -t ostest-qemu "build/configs/$BOARD" 2>&1 | tee "$EVIDENCE/qemu-build.log"
+              container=$(docker create ostest-qemu)
+              trap 'docker rm "$container"' EXIT
+              docker cp "$container:/opt/." "$RUNNER_TEMP/"
+              ;;
+            rv-virt)
+              sudo apt-get install -y --no-install-recommends qemu-system-misc python3-pexpect
+              qemu-system-riscv32 --version
+              ;;
+            *)
+              sudo apt-get install -y --no-install-recommends qemu-system-arm python3-pexpect
+              qemu-system-arm --version
+              ;;
+          esac
+
+      - name: Run OSTest on QEMU
+        id: ostest
+        run: |
+          export QEMU_VELA="$RUNNER_TEMP/qemu-vela"
+          export QEMU_ESP="$RUNNER_TEMP/qemu-esp/bin/qemu-system-riscv32"
+          args=()
+          if [[ "$BOARD" == lm3s6965-ek ]]; then
+              # Advance guest time by instruction count so RR time slices do not depend on host speed.
+              args=(-icount shift=5,sleep=off)
+          fi
+          /usr/bin/python3 .github/workflows/scripts/run_ostest.py \
+              "build/configs/$BOARD/qemu_run.sh" "$EVIDENCE" "${args[@]}"
+
+      - name: Summarize QEMU OSTest
+        if: always()
+        env:
+          BUILD: ${{ steps.compile.outcome }}
+          EMULATOR: ${{ steps.emulator.outcome }}
+          OSTEST: ${{ steps.ostest.outcome }}
+        run: |
+          {
+            echo "## QEMU OSTest on $BOARD"
+            echo
+            echo "Binary build: $BUILD · QEMU installation: $EMULATOR · OSTest: $OSTEST"
+            if [[ -f "$EVIDENCE/ostest.txt" ]]; then
+              result=$(< "$EVIDENCE/ostest.txt")
+              printf '\n%s\n' "$result"
+            fi
+            diag="$EVIDENCE/ostest-diag.txt"
+            if [[ "$OSTEST" == failure && -s "$diag" ]]; then
+              printf '\n### ostest failure diagnostics (first 20)\n\n'
+              sed -e 's/^/    /' "$diag"
+            fi
+            uart="$EVIDENCE/ostest-uart.log"
+            if [[ "$OSTEST" == failure && -s "$uart" ]]; then
+              printf '\n### Last 10 UART lines\n\n'
+              tail -n 10 "$uart" | sed -e 's/\r*$//' -e 's/^/    /'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Collect binary and effective configuration
+        if: always()
+        run: |
+          if [[ -f os/.config ]]; then
+            cp os/.config "$EVIDENCE/effective.config"
+          fi
+          if [[ -f "build/output/bin/$BINARY" ]]; then
+            cp "build/output/bin/$BINARY" "$EVIDENCE/"
+          fi
+
+      - name: Upload QEMU OSTest evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: qemu-ostest-${{ matrix.board }}-${{ github.run_attempt }}
+          path: ${{ env.EVIDENCE }}/
+          retention-days: 7
+          if-no-files-found: warn
